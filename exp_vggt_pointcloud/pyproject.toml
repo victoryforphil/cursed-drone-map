@@ -1,0 +1,14 @@
+[project]
+name = "exp-vggt-pointcloud"
+version = "0.1.0"
+description = "VGGT Point Cloud Visualization"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "vggt[demo]",
+    "torch",
+    "torchvision",
+]
+
+[tool.uv.sources]
+vggt = { workspace = true }
