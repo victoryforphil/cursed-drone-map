@@ -10,7 +10,7 @@ from tqdm.auto import tqdm
 from pointcloud.vggt import predict_vggt_for_folder
 
 
-def visualize_pointcloud(
+def visualize_pointcloud_viser(
     pred_dict: dict,
     port: int = 8080,
     init_conf_threshold: float = 50.0,
@@ -198,18 +198,33 @@ def main():
         action="store_true",
         help="Use point map instead of depth-based points",
     )
+    parser.add_argument(
+        "--viz",
+        type=str,
+        choices=["viser", "rerun"],
+        default="viser",
+        help="Visualization backend: 'viser' (web-based) or 'rerun' (native app)",
+    )
     args = parser.parse_args()
 
     # Run inference
     predictions = predict_vggt_for_folder(args.image_folder, skip_n=args.skip_n)
 
-    # Visualize
-    visualize_pointcloud(
-        predictions,
-        port=args.port,
-        init_conf_threshold=args.conf_threshold,
-        use_point_map=args.use_point_map,
-    )
+    # Visualize with chosen backend
+    if args.viz == "rerun":
+        from pointcloud.rerun_viz import visualize_with_rerun
+        visualize_with_rerun(
+            predictions,
+            conf_threshold=args.conf_threshold,
+            use_point_map=args.use_point_map,
+        )
+    else:
+        visualize_pointcloud_viser(
+            predictions,
+            port=args.port,
+            init_conf_threshold=args.conf_threshold,
+            use_point_map=args.use_point_map,
+        )
 
 
 if __name__ == "__main__":
